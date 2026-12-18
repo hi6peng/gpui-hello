@@ -31,9 +31,14 @@ fn main() {
         .run(|cx| {
             init(cx);
 
-            open_window(WindowOptions::default(), cx, |_, cx| {
+            let window_task = open_window(WindowOptions::default(), cx, |_, cx| {
                 cx.new(|_| HelloWorld)
+            });
+            cx.spawn(async move |_| {
+                if let Err(err) = window_task.await {
+                    eprintln!("open_window failed: {err:#}");
+                }
             })
-            .detach_and_log_err(cx);
+            .detach();
         });
 }
