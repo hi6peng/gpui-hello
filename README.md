@@ -1,0 +1,56 @@
+# gpui-hello
+
+一个最小的 Rust + GPUI 桌面界面示例，用来验证 [gpui-kit](https://crates.io/crates/gpui-kit) 在目标环境下能否正常打开窗口和渲染组件。
+
+程序启动后打开一个窗口，居中显示 “Hello, World!” 标签和一个 “Click me” 按钮；点击按钮会在终端打印 `Clicked!`。窗口打开失败时，错误链会打印到标准错误输出。
+
+## 依赖
+
+- Rust（edition 2024）
+- gpui-kit 1.0.0
+
+依赖版本已由 `Cargo.lock` 锁定。
+
+## 运行
+
+在有可用 Vulkan 驱动的常规环境下：
+
+```sh
+cargo run
+```
+
+### 飞腾 D3000M + ftg340（lavapipe 软件 Vulkan）
+
+目标环境缺少可用的原生 Vulkan 驱动，因此通过 Mesa lavapipe 软件 Vulkan 启动。脚本假设 lavapipe 环境位于 `$HOME/zed-mesa/env`。
+
+两种启动方式：
+
+```sh
+# 方式一：cargo run，aarch64 目标会通过 .cargo/config.toml 配置的
+# runner（run-lavapipe.sh）自动带上 lavapipe 环境变量
+./run2.sh
+
+# 方式二：先构建，再带 LD_PRELOAD 直接运行调试二进制
+./run1.sh
+```
+
+`run-lavapipe.sh` 也可以单独用作包装脚本，给任意命令设置 lavapipe 所需的
+`VK_ICD_FILENAMES`、`VK_DRIVER_FILES`、`MESA_VK_WSI_PRESENT_MODE` 和
+`LD_LIBRARY_PATH` 环境变量：
+
+```sh
+./run-lavapipe.sh <command> [args...]
+```
+
+## 项目结构
+
+```
+.
+├── .cargo/config.toml   # aarch64 目标的 lavapipe runner 配置
+├── Cargo.toml
+├── Cargo.lock
+├── run-lavapipe.sh      # lavapipe 环境包装脚本
+├── run1.sh              # 构建后带 LD_PRELOAD 直接运行
+├── run2.sh              # cargo run 启动
+└── src/main.rs          # 程序入口与 HelloWorld 视图
+```
