@@ -23,6 +23,12 @@ cargo run
 
 目标环境缺少可用的原生 Vulkan 驱动，因此通过 Mesa lavapipe 软件 Vulkan 启动。脚本假设 lavapipe 环境位于 `$HOME/zed-mesa/env`。
 
+启动前先跑只读环境检查，逐项确认架构、cargo、ICD 文件和运行时库：
+
+```sh
+./check-env.sh
+```
+
 两种启动方式：
 
 ```sh
@@ -42,6 +48,13 @@ cargo run
 ./run-lavapipe.sh <command> [args...]
 ```
 
+### 常见失败点
+
+- `check-env.sh` 报 ICD/库缺失：`$HOME/zed-mesa/env` 不存在或不完整，先补齐 lavapipe 环境（来源/构建方式待补）。
+- 窗口打不开且无图形会话：确认在桌面会话里运行，`DISPLAY` 或 `WAYLAND_DISPLAY` 已设置。
+- 不确定 lavapipe 是否被选中：`./run-lavapipe.sh vulkaninfo --summary` 看 deviceName 是否为 llvmpipe（待真机确认输出）。
+- `run1.sh` 的 LD_PRELOAD：预加载 zed-mesa 的 libgcc_s/libstdc++/libvulkan，原因待真机确认后补注。
+
 ## 项目结构
 
 ```
@@ -49,6 +62,7 @@ cargo run
 ├── .cargo/config.toml   # aarch64 目标的 lavapipe runner 配置
 ├── Cargo.toml
 ├── Cargo.lock
+├── check-env.sh         # lavapipe 环境只读检查
 ├── run-lavapipe.sh      # lavapipe 环境包装脚本
 ├── run1.sh              # 构建后带 LD_PRELOAD 直接运行
 ├── run2.sh              # cargo run 启动

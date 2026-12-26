@@ -3,8 +3,6 @@
 set -e
 cargo build
 
-VK_ICD_FILENAMES=$HOME/zed-mesa/env/share/vulkan/icd.d/lvp_icd.aarch64.json \
-VK_DRIVER_FILES=$HOME/zed-mesa/env/share/vulkan/icd.d/lvp_icd.aarch64.json \
-MESA_VK_WSI_PRESENT_MODE=immediate \
+# LD_PRELOAD 预加载 zed-mesa 的运行时库（原因待真机确认后补注）
 LD_PRELOAD="$HOME/zed-mesa/env/lib/libgcc_s.so.1 $HOME/zed-mesa/env/lib/libstdc++.so.6 $HOME/zed-mesa/env/lib/libvulkan.so.1" \
-exec ./target/debug/gpui-hello "$@"
+exec ./run-lavapipe.sh ./target/debug/gpui-hello "$@"
