@@ -29,16 +29,18 @@ cargo run
 ./check-env.sh
 ```
 
-两种启动方式：
+日常启动用 run2.sh：
 
 ```sh
-# 方式一：cargo run，aarch64 目标会通过 .cargo/config.toml 配置的
+# cargo run，aarch64 目标会通过 .cargo/config.toml 配置的
 # runner（run-lavapipe.sh）自动带上 lavapipe 环境变量
 ./run2.sh
-
-# 方式二：先构建，再带 LD_PRELOAD 直接运行调试二进制
-./run1.sh
 ```
+
+`run1.sh` 保留作备用：先构建，再用 LD_PRELOAD 预加载 zed-mesa 的
+libgcc_s/libstdc++/libvulkan 直接运行调试二进制。2026-12-26 在 D3000M
+真机验证 run1/run2 均可运行，说明 LD_PRELOAD 不是必需的；只有当系统库
+加载顺序出问题、run2 起不来时才需要它。
 
 `run-lavapipe.sh` 也可以单独用作包装脚本，给任意命令设置 lavapipe 所需的
 `VK_ICD_FILENAMES`、`VK_DRIVER_FILES`、`MESA_VK_WSI_PRESENT_MODE` 和
@@ -53,7 +55,7 @@ cargo run
 - `check-env.sh` 报 ICD/库缺失：`$HOME/zed-mesa/env` 不存在或不完整，先补齐 lavapipe 环境（来源/构建方式待补）。
 - 窗口打不开且无图形会话：确认在桌面会话里运行，`DISPLAY` 或 `WAYLAND_DISPLAY` 已设置。
 - 不确定 lavapipe 是否被选中：`./run-lavapipe.sh vulkaninfo --summary` 看 deviceName 是否为 llvmpipe（待真机确认输出）。
-- `run1.sh` 的 LD_PRELOAD：预加载 zed-mesa 的 libgcc_s/libstdc++/libvulkan，原因待真机确认后补注。
+- `run2.sh` 起不来但怀疑是系统库版本/加载顺序问题：试备用入口 `./run1.sh`（带 LD_PRELOAD）。
 
 ## 项目结构
 
@@ -64,7 +66,7 @@ cargo run
 ├── Cargo.lock
 ├── check-env.sh         # lavapipe 环境只读检查
 ├── run-lavapipe.sh      # lavapipe 环境包装脚本
-├── run1.sh              # 构建后带 LD_PRELOAD 直接运行
+├── run1.sh              # 备用：构建后带 LD_PRELOAD 直接运行
 ├── run2.sh              # cargo run 启动
 └── src/main.rs          # 程序入口与 HelloWorld 视图
 ```
