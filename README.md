@@ -23,6 +23,16 @@ cargo run
 
 目标环境缺少可用的原生 Vulkan 驱动，因此通过 Mesa lavapipe 软件 Vulkan 启动。脚本假设 lavapipe 环境位于 `$HOME/zed-mesa/env`。
 
+#### zed-mesa 环境来源
+
+`~/zed-mesa/env` 不是本项目自带的，而是复用此前为 Zed 编辑器建的 conda 环境。Zed 的 GPUI/wgpu 在 Linux 上只走 Vulkan 后端，而 FTG340 的硬件 Vulkan 驱动存在缺陷（GPU Hang、`vulkaninfo` 段错误）；系统自带 Mesa 20.0.8 的 ICD 目录下只有 `radeon_icd.aarch64.json`，没有 lavapipe。因此用 micromamba 从 conda-forge 安装 mesalib 提供软件 Vulkan：
+
+```sh
+micromamba create -y -p ~/zed-mesa/env -c conda-forge mesalib libgcc-ng
+```
+
+当前环境关键版本：mesalib 26.3.1（lavapipe ICD `lvp_icd.aarch64.json`，Vulkan API 1.3.289）、vulkan-loader 1.4.313、libgcc/libstdc++ 16.2.0、LLVM 23.1.6。`libgcc-ng` 提供 Zed 需要的 `GCC_14.0` 符号（系统 libgcc 太旧）；本项目的 `run1.sh` 预加载的 `libgcc_s.so.1`/`libstdc++.so.6`/`libvulkan.so.1` 也来自这里。重建环境时执行上面一条命令即可，版本随 conda-forge 当前包变化。
+
 启动前先跑只读环境检查，逐项确认架构、cargo、ICD 文件和运行时库：
 
 ```sh
@@ -52,7 +62,7 @@ libgcc_s/libstdc++/libvulkan 直接运行调试二进制。2026-12-26 在 D3000M
 
 ### 常见失败点
 
-- `check-env.sh` 报 ICD/库缺失：`$HOME/zed-mesa/env` 不存在或不完整，先补齐 lavapipe 环境（来源/构建方式待补）。
+- `check-env.sh` 报 ICD/库缺失：`$HOME/zed-mesa/env` 不存在或不完整，按上文「zed-mesa 环境来源」的 micromamba 命令重建。
 - 窗口打不开且无图形会话：确认在桌面会话里运行，`DISPLAY` 或 `WAYLAND_DISPLAY` 已设置。
 - 不确定 lavapipe 是否被选中：`./run-lavapipe.sh vulkaninfo --summary` 看 deviceName 是否为 llvmpipe（待真机确认输出）。
 - `run2.sh` 起不来但怀疑是系统库版本/加载顺序问题：试备用入口 `./run1.sh`（带 LD_PRELOAD）。
